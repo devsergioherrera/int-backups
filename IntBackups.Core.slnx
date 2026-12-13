@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IntBackups.Domain/IntBackups.Domain.csproj" />
+    <Project Path="src/IntBackups.Application/IntBackups.Application.csproj" />
+    <Project Path="src/IntBackups.Infrastructure/IntBackups.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntBackups.Domain.Tests/IntBackups.Domain.Tests.csproj" />
+    <Project Path="tests/IntBackups.Application.Tests/IntBackups.Application.Tests.csproj" />
+    <Project Path="tests/IntBackups.Infrastructure.Tests/IntBackups.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

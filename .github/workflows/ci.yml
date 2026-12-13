@@ -1,0 +1,16 @@
+name: ci
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+jobs:
+  core:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Scoreboard (T01-T12)
+        shell: pwsh
+        run: ./scripts/scoreboard.ps1

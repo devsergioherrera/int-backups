@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+artifacts/
+.worktrees/
+.tools/
+.agents/
+.claude/
+HANDOFF.md
+skills-lock.json

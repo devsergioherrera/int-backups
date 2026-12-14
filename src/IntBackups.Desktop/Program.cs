@@ -25,7 +25,7 @@ public static class Program
 
         App? app = null;
         instance.Activated += (_, _) => app?.ShowFromAnyThread();
-        Application.Start(_ =>
+        Microsoft.UI.Xaml.Application.Start(_ =>
         {
             SynchronizationContext.SetSynchronizationContext(
                 new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));

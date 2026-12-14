@@ -2,6 +2,8 @@
 
 Simple Windows 11 desktop app that backs up data folders (for example World Office databases) to several destinations at a fixed time, with a traffic-light status and a tray icon. Spec: [spec.md](spec.md).
 
+**Install guide:** [docs/INSTALL-GUIDE.md](docs/INSTALL-GUIDE.md).
+
 **Download:** get `IntBackups-Setup-<version>.exe` from the [Releases](../../releases) page and double-click it. No admin rights needed.
 
 ## Architecture (hexagonal)

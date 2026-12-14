@@ -96,7 +96,8 @@ public sealed class MainViewModel : ObservableObject
 
         Tasks.Clear();
         foreach (var task in view.Tasks) Tasks.Add(new TaskItem(task));
-        SelectedTask = Tasks.FirstOrDefault(t => t.Id == selected);
+        // CE-001: with a single task there is nothing to choose, so one click is enough.
+        SelectedTask = Tasks.Count == 1 ? Tasks[0] : Tasks.FirstOrDefault(t => t.Id == selected);
 
         Notices.Clear();
         foreach (var notice in view.UnreadNotices) Notices.Add(new NoticeItem(notice));

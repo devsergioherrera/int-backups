@@ -85,6 +85,7 @@ public sealed class PresentationTests
     public async Task BackupNow_is_disabled_without_selection_and_while_running()
     {
         AddTask("A");
+        AddTask("B");
         _locks.LockedChecks = 1;
         var main = Main();
         await main.RefreshAsync();

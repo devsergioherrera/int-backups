@@ -37,7 +37,7 @@ What the installer does:
 2. The task should turn **green**. Open each destination: you'll find a `WorldOffice` folder containing
    `WorldOffice_YYYY-MM-DD_manual.zip`.
 3. Test the warning: open World Office and click **Hacer backup** again. The app should say
-   *"Cierra World Office para que se ejecute el respaldo"*. Close World Office and the backup continues.
+   *"Cierra World Office para que se ejecute el respaldo"*. Close World Office: the backup starts at the next check (within 5 minutes).
    (It retries every 5 minutes for 30 minutes, then turns red.)
 4. Check the tray icon (next to the clock, maybe under the **^** arrow). It shows the last result's color, and clicking it
    opens the app. Tip: drag it out of the **^** menu so grandpa always sees it.

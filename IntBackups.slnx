@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/IntBackups.Domain/IntBackups.Domain.csproj" />
+    <Project Path="src/IntBackups.Application/IntBackups.Application.csproj" />
+    <Project Path="src/IntBackups.Infrastructure/IntBackups.Infrastructure.csproj" />
+    <Project Path="src/IntBackups.Presentation/IntBackups.Presentation.csproj" />
+    <Project Path="src/IntBackups.Desktop/IntBackups.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntBackups.Domain.Tests/IntBackups.Domain.Tests.csproj" />
+    <Project Path="tests/IntBackups.Application.Tests/IntBackups.Application.Tests.csproj" />
+    <Project Path="tests/IntBackups.Infrastructure.Tests/IntBackups.Infrastructure.Tests.csproj" />
+    <Project Path="tests/IntBackups.Presentation.Tests/IntBackups.Presentation.Tests.csproj" />
+  </Folder>
+</Solution>

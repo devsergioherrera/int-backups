@@ -14,3 +14,49 @@ jobs:
       - name: Scoreboard (T01-T12)
         shell: pwsh
         run: ./scripts/scoreboard.ps1
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish desktop app (T13)
+        shell: pwsh
+        run: ./scripts/publish.ps1
+      - name: Smoke test (T14)
+        shell: pwsh
+        run: ./scripts/smoke-test.ps1 -Exe artifacts/publish/IntBackups.Desktop.exe -Work "$env:RUNNER_TEMP\smoke"
+      - name: UI starts and is single instance
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./scripts/ui-check.ps1 -Exe artifacts/publish/IntBackups.Desktop.exe -SeedData "$env:RUNNER_TEMP\smoke\data"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-screenshot
+          path: artifacts/ui*.png
+          if-no-files-found: ignore
+      - name: Scoreboard (T15)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./scripts/scoreboard.ps1 -Solution IntBackups.Presentation.slnx -Tasks T15
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build and package (T16)
+        shell: pwsh
+        run: |
+          ./scripts/publish.ps1
+          ./scripts/package.ps1
+      - name: Install and uninstall (T16)
+        shell: pwsh
+        run: ./scripts/installer-test.ps1 -Setup (Get-Item artifacts/installer/IntBackups-Setup-*.exe).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: artifacts/installer/*.exe

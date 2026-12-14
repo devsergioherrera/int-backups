@@ -18,4 +18,7 @@ foreach ($t in $Tasks) {
 $table = "## Task scoreboard`n`n| Task | Status | Passed | Failed |`n|---|---|---|---|`n" + ($rows -join "`n")
 if ($env:GITHUB_STEP_SUMMARY) { $table | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY }
 Write-Host $table
-exit $failed
+# Feature branches implement only their own tasks: fail there only on build errors (handled above).
+# main must have every task DONE.
+if ($env:GITHUB_REF -eq "refs/heads/main" -or $env:STRICT -eq "1") { exit $failed }
+exit 0

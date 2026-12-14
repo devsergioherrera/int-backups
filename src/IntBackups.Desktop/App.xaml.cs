@@ -128,7 +128,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         if (_window is null) return;
         _window.AppWindow.Show();
-        (_window.AppWindow.Presenter as OverlappedPresenter)?.Restore();
+        // Maximized fits any screen and scaling, and keeps the big controls fully visible.
+        (_window.AppWindow.Presenter as OverlappedPresenter)?.Maximize();
         _window.Activate();
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(_window));
     }

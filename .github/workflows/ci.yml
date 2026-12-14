@@ -35,7 +35,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: ui-screenshot
-          path: artifacts/ui.png
+          path: artifacts/ui*.png
           if-no-files-found: ignore
       - name: Scoreboard (T15)
         if: ${{ !cancelled() }}

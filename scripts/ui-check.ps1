@@ -19,13 +19,28 @@ try {
   if (-not $second.WaitForExit(30000)) { $second.Kill(); throw "second instance did not exit" }
   if ($app.HasExited) { throw "first instance closed when a second one started" }
 
-  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-  $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-  $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-  $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-  New-Item -ItemType Directory -Force (Split-Path $Screenshot) | Out-Null
-  $bitmap.Save((Join-Path (Get-Location) $Screenshot), [System.Drawing.Imaging.ImageFormat]::Png)
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+  function Save-Screen([string]$Path) {
+    $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+    New-Item -ItemType Directory -Force (Split-Path $Path) | Out-Null
+    $bitmap.Save((Join-Path (Get-Location) $Path), [System.Drawing.Imaging.ImageFormat]::Png)
+  }
+  Save-Screen $Screenshot
+
+  # Open the task editor: its XAML only loads on demand.
+  $auto = [System.Windows.Automation.AutomationElement]
+  $byName = { param($name) New-Object System.Windows.Automation.PropertyCondition($auto::NameProperty, $name) }
+  $window = $auto::RootElement.FindFirst("Children", (New-Object System.Windows.Automation.PropertyCondition($auto::ProcessIdProperty, $app.Id)))
+  if (-not $window) { throw "main window not found" }
+  $button = $window.FindFirst("Descendants", (& $byName "Nueva tarea"))
+  if (-not $button) { throw "button 'Nueva tarea' not found" }
+  $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+  Start-Sleep -Seconds 4
+  if (-not $window.FindFirst("Descendants", (& $byName "Guardar"))) { throw "task editor did not open" }
+  Save-Screen ($Screenshot -replace '\.png$', '-editor.png')
   Write-Host "UI check OK"
 }
 finally {

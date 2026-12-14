@@ -15,7 +15,6 @@ public sealed partial class MainWindow : Window
         Vm = viewModel;
         _saveTask = saveTask;
         InitializeComponent();
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 800));
     }
 
     public MainViewModel Vm { get; }

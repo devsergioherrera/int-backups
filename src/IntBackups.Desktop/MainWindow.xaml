@@ -26,13 +26,18 @@
                 SelectedItem="{x:Bind Vm.SelectedTask, Mode=TwoWay}">
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="vm:TaskItem">
-                        <StackPanel Orientation="Horizontal" Spacing="12" Padding="0,10">
+                        <!-- Implicit styles do not reach inside templates: size and wrap are explicit here. -->
+                        <Grid ColumnSpacing="12" Padding="0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <Ellipse Width="26" Height="26" Fill="{x:Bind local:Ui.Brush(ColorHex)}" />
-                            <StackPanel>
-                                <TextBlock Text="{x:Bind Name}" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="{x:Bind Summary}" FontSize="16" MaxWidth="230" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{x:Bind Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind Summary}" FontSize="16" TextWrapping="Wrap" />
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
@@ -73,7 +78,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Width="20" Height="20" Fill="{x:Bind local:Ui.Brush(ColorHex)}" />
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{x:Bind Message}" />
+                                    <TextBlock Text="{x:Bind Message}" FontSize="18" TextWrapping="Wrap" />
                                     <TextBlock Text="{x:Bind When}" FontSize="16" Opacity="0.7" />
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="Entendido" Tag="{x:Bind Id}" Click="MarkRead_Click" />
@@ -86,7 +91,7 @@
                 <ItemsControl ItemsSource="{x:Bind Vm.Details}" Visibility="{x:Bind Vm.IsDetailsVisible, Mode=OneWay}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                            <TextBlock Text="{x:Bind}" FontSize="16" IsTextSelectionEnabled="True" Margin="0,0,0,16" />
+                            <TextBlock Text="{x:Bind}" FontSize="16" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0,0,0,16" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

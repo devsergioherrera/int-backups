@@ -24,4 +24,11 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" (Get-Item artifacts/installer/*.exe).FullName --generate-notes
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $setup = (Get-Item artifacts/installer/*.exe).FullName
+          # A release made on the website already exists: attach the installer to it.
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $setup --clobber }
+          else { gh release create $tag $setup --generate-notes }
+          exit $LASTEXITCODE

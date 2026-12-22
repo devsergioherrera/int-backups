@@ -37,7 +37,7 @@ public sealed class PresentationTests
             new BannerNotifier((_, message) => _shown.Add(message)), _clock, _delay, LockRetryPolicy.Default);
         return new MainViewModel(
             new GetDashboard(_store, _store, _store), runBackup, new RunDueTasks(_store, runBackup),
-            new MarkNoticeRead(_store), _store, _store, _clock);
+            new MarkNoticeRead(_store), new GetTask(_store), new DeleteTask(_store), new GetRecentExecutions(_store), _clock);
     }
 
     private BackupTask AddTask(string name)

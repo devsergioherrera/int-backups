@@ -15,8 +15,9 @@ public sealed class MainViewModel : ObservableObject
     private readonly RunBackup _runBackup;
     private readonly RunDueTasks _runDueTasks;
     private readonly MarkNoticeRead _markNoticeRead;
-    private readonly ITaskRepository _tasks;
-    private readonly IExecutionRepository _executions;
+    private readonly GetTask _getTask;
+    private readonly DeleteTask _deleteTask;
+    private readonly GetRecentExecutions _recentExecutions;
     private readonly IClock _clock;
     private DateTime _lastTick;
     private TaskItem? _selectedTask;
@@ -30,16 +31,18 @@ public sealed class MainViewModel : ObservableObject
         RunBackup runBackup,
         RunDueTasks runDueTasks,
         MarkNoticeRead markNoticeRead,
-        ITaskRepository tasks,
-        IExecutionRepository executions,
+        GetTask getTask,
+        DeleteTask deleteTask,
+        GetRecentExecutions recentExecutions,
         IClock clock)
     {
         _dashboard = dashboard;
         _runBackup = runBackup;
         _runDueTasks = runDueTasks;
         _markNoticeRead = markNoticeRead;
-        _tasks = tasks;
-        _executions = executions;
+        _getTask = getTask;
+        _deleteTask = deleteTask;
+        _recentExecutions = recentExecutions;
         _clock = clock;
         _lastTick = clock.Now;
         BackupNowCommand = new AsyncRelayCommand(BackupNowAsync, () => SelectedTask is not null && !IsRunning);
@@ -121,12 +124,12 @@ public sealed class MainViewModel : ObservableObject
     public async Task DeleteSelectedAsync()
     {
         if (SelectedTask is not { } task) return;
-        await _tasks.DeleteAsync(task.Id, CancellationToken.None);
+        await _deleteTask.ExecuteAsync(task.Id, CancellationToken.None);
         await RefreshAsync();
     }
 
     public Task<BackupTask?> GetSelectedTaskAsync() => SelectedTask is { } task
-        ? _tasks.GetAsync(task.Id, CancellationToken.None)
+        ? _getTask.ExecuteAsync(task.Id, CancellationToken.None)
         : Task.FromResult<BackupTask?>(null);
 
     private Task BackupNowAsync()
@@ -142,10 +145,10 @@ public sealed class MainViewModel : ObservableObject
         {
             await Task.Run(backup);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             // The shell must survive any adapter failure; RunBackup already records the expected ones.
-            Banner = $"El respaldo no se pudo hacer: {ex.Message}";
+            Banner = "El respaldo no se pudo hacer. Revisa los discos e inténtalo de nuevo.";
         }
         finally
         {
@@ -169,7 +172,7 @@ public sealed class MainViewModel : ObservableObject
 
     private async Task LoadDetailsAsync()
     {
-        var recent = await _executions.GetRecentAsync(20, CancellationToken.None);
+        var recent = await _recentExecutions.ExecuteAsync(20, CancellationToken.None);
         Details.Clear();
         foreach (var run in recent) Details.Add(Describe(run));
     }

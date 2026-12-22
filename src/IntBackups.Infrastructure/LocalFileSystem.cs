@@ -24,11 +24,21 @@ public sealed class LocalFileSystem : IFileSystem
         }
     }
 
-    public void CreateDirectory(string path) => Directory.CreateDirectory(path);
+    public void CreateDirectory(string path)
+    {
+        try
+        {
+            Directory.CreateDirectory(path);
+        }
+        catch (Exception e) when (FileErrors.IsFileError(e))
+        {
+            throw FileErrors.Explain(e, path);
+        }
+    }
 
     public async Task CopyAsync(string sourceFile, string destinationFile, CancellationToken ct)
     {
-        if (File.Exists(destinationFile)) throw new IOException($"File already exists: {destinationFile}");
+        if (File.Exists(destinationFile)) throw new IOException($"ya existe el archivo {destinationFile}");
 
         await using var input = File.OpenRead(sourceFile);
         var partial = destinationFile + ".partial";
@@ -43,9 +53,10 @@ public sealed class LocalFileSystem : IFileSystem
 
             File.Move(partial, destinationFile, overwrite: false);
         }
-        catch
+        catch (Exception e)
         {
             TryDelete(partial);
+            if (FileErrors.IsFileError(e)) throw FileErrors.Explain(e, destinationFile);
             throw;
         }
     }

@@ -1,14 +1,8 @@
-# End to end on the PUBLISHED installer: install, hidden start, scheduled run, button, lock warning, screenshots.
-param([string]$Tag = "v0.1.1", [string]$Sha256 = "48f8ebb88b129594f8f279bc68576e77e5275b5795987849f677b1cb5a1c2e43")
+# End to end on a built installer: install, hidden start, scheduled run, button, lock warning, screenshots.
+param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = "Stop"
 $shots = "$PWD\docs\screenshots"; New-Item -ItemType Directory -Force $shots | Out-Null
-$version = $Tag.TrimStart("v")
-$setup = "$env:RUNNER_TEMP\IntBackups-Setup-$version.exe"
-# Anonymous download, the same way the family will get it.
-Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$Tag/IntBackups-Setup-$version.exe" -OutFile $setup
-if ((Get-FileHash $setup).Hash -ne $Sha256) { throw "checksum mismatch" }
-Write-Host "PASS download and SHA-256"
-$p = Start-Process $setup -ArgumentList "/VERYSILENT","/CURRENTUSER","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+$p = Start-Process $Setup -ArgumentList "/VERYSILENT","/CURRENTUSER","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "install exit $($p.ExitCode)" }
 $exe = "$env:LOCALAPPDATA\Programs\IntBackups\IntBackups.Desktop.exe"
 foreach ($f in $exe, "$([Environment]::GetFolderPath('Desktop'))\Respaldos.lnk") { if (-not (Test-Path $f)) { throw "missing $f" } }
@@ -93,6 +87,8 @@ try {
 
   Remove-Item -Recurse -Force "$work\Datos"
   Press "Hacer backup"; Start-Sleep 8; Shot "7-rojo"
+  if ((Get-Content "$data\notices.json" -Raw) -notmatch "no se encontr") { throw "error message is not Spanish" }
+  Write-Host "PASS errors in Spanish"
   $app.Kill(); $app.WaitForExit()
 
   $u = Start-Process (Join-Path (Split-Path $exe) "unins000.exe") -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait -PassThru

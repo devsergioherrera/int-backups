@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
 using IntBackups.Application.Ports;
 
 namespace IntBackups.Infrastructure;
@@ -11,11 +12,12 @@ public sealed class ZipArchiver(IChecksum checksum) : IArchiver
     {
         foreach (var source in sources)
         {
-            if (!Directory.Exists(source)) throw new DirectoryNotFoundException($"Source folder not found: {source}");
+            if (!Directory.Exists(source)) throw new DirectoryNotFoundException($"no se encontró la carpeta {source}");
         }
 
         var path = Path.Combine(workingDirectory, fileName);
         var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        var originals = new Dictionary<string, string>();
         try
         {
             await using (stream)
@@ -24,9 +26,18 @@ public sealed class ZipArchiver(IChecksum checksum) : IArchiver
                 var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var source in sources)
                 {
-                    await AddFolderAsync(zip, source, UniqueName(source, usedNames), ct);
+                    try
+                    {
+                        await AddFolderAsync(zip, source, UniqueName(source, usedNames), originals, ct);
+                    }
+                    catch (Exception e) when (FileErrors.IsFileError(e))
+                    {
+                        throw FileErrors.Explain(e, source);
+                    }
                 }
             }
+
+            await ZipVerifier.VerifyAsync(path, originals, ct);
         }
         catch
         {
@@ -38,7 +49,8 @@ public sealed class ZipArchiver(IChecksum checksum) : IArchiver
         return new ArchiveInfo(path, sha256, new FileInfo(path).Length);
     }
 
-    private static async Task AddFolderAsync(ZipArchive zip, string source, string root, CancellationToken ct)
+    private static async Task AddFolderAsync(
+        ZipArchive zip, string source, string root, Dictionary<string, string> originals, CancellationToken ct)
     {
         // AttributesToSkip = 0: the default silently leaves hidden and system files out of the backup.
         var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0, IgnoreInaccessible = false };
@@ -61,8 +73,23 @@ public sealed class ZipArchiver(IChecksum checksum) : IArchiver
 
             await using var input = new FileStream(entry.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
             await using var output = zipEntry.Open();
-            await input.CopyToAsync(output, ct);
+            originals[name] = await CopyAndHashAsync(input, output, ct);
         }
+    }
+
+    /// <summary>Hashes exactly the bytes that go into the zip, so a later change to the original is not a false alarm.</summary>
+    private static async Task<string> CopyAndHashAsync(Stream input, Stream output, CancellationToken ct)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await input.ReadAsync(buffer, ct)) > 0)
+        {
+            hash.AppendData(buffer, 0, read);
+            await output.WriteAsync(buffer.AsMemory(0, read), ct);
+        }
+
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     /// <summary>Two sources may share a folder name (C:\a\Datos, D:\Datos); suffix them so entries never collide.</summary>

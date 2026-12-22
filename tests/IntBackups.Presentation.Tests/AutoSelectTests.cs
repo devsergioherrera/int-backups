@@ -18,7 +18,7 @@ public sealed class AutoSelectTests
             new FakeNotifier(), clock, new FakeDelay(), LockRetryPolicy.Default);
         var main = new MainViewModel(
             new GetDashboard(store, store, store), runBackup, new RunDueTasks(store, runBackup),
-            new MarkNoticeRead(store), store, store, clock);
+            new MarkNoticeRead(store), new GetTask(store), new DeleteTask(store), new GetRecentExecutions(store), clock);
         var task = new BackupTask(Guid.NewGuid(), "A", [@"C:\Datos"], [@"E:\"], new TimeOnly(18, 0));
         store.Tasks.Add(task);
 

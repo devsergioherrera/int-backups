@@ -28,5 +28,6 @@ internal sealed class Composition
 
     public MainViewModel CreateMainViewModel() => new(
         new GetDashboard(_store, _store, _store), RunBackup, new RunDueTasks(_store, RunBackup),
-        new MarkNoticeRead(_store), _store, _store, _clock);
+        new MarkNoticeRead(_store), new GetTask(_store), new DeleteTask(_store),
+        new GetRecentExecutions(_store), _clock);
 }

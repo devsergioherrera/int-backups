@@ -1,9 +1,9 @@
-# Checks the published installer on real Windows and commits the screenshots to the branch.
+# Builds the installer, uses it on real Windows and commits the screenshots to the branch.
 name: release-check
 on:
   push:
     branches: ["claude/happy-keller-hzgta2"]
-    paths: ["scripts/release-check.ps1", ".github/workflows/release-check.yml"]
+    paths: ["src/**", "scripts/release-check.ps1", ".github/workflows/release-check.yml"]
 permissions:
   contents: write
 jobs:
@@ -11,9 +11,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install and use the published release
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build, install and use the app
         shell: pwsh
-        run: ./scripts/release-check.ps1
+        run: |
+          ./scripts/publish.ps1 -Version 0.1.2
+          ./scripts/package.ps1 -Version 0.1.2
+          ./scripts/release-check.ps1 -Setup (Get-Item artifacts/installer/*.exe).FullName
       - name: Commit screenshots
         if: ${{ !cancelled() }}
         shell: pwsh

@@ -31,6 +31,22 @@ What the installer does:
    A destination inside the data folder is rejected with a warning: pick another place.
 6. Click **Guardar**.
 
+### World Office installed on the PC (local)
+
+World Office's live database is in use all day, so don't back that up. Back up the folder where World Office's
+**scheduled backups** are written. If you don't know it, open the backup settings in World Office, or search for
+the backup files in PowerShell (read only):
+
+```powershell
+Get-ChildItem C:\,D:\ -Recurse -Include *.bak,*.zip,*.rar -ErrorAction SilentlyContinue |
+  Sort-Object LastWriteTime -Descending | Select-Object -First 30 LastWriteTime, Length, FullName
+```
+
+- The newest file with World Office's company name, dated at its scheduled hour, shows the folder.
+- Set this app's time at least one hour after World Office's backup.
+- Each run zips the whole folder. If old backups pile up there, the copies grow every day.
+- If the folder is inside `Program Files`, Windows may deny access: change World Office to write to e.g. `C:\BackupsWO`.
+
 ## 3. Test it once, together
 
 1. Select the task on the left and click **Hacer backup**.

@@ -31,7 +31,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         UnhandledException += (_, e) =>
         {
             e.Handled = true;
-            if (_main is not null) _main.Banner = $"Algo falló: {e.Message}";
+            if (_main is not null) _main.Banner = "Algo falló. Cierra la app desde el reloj y vuelve a abrirla.";
         };
     }
 

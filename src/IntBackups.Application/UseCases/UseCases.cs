@@ -26,6 +26,8 @@ public sealed class RunBackup(
     IDelay delay,
     LockRetryPolicy lockPolicy)
 {
+    private readonly DestinationCopier _copier = new(fileSystem, checksum);
+
     /// <summary>
     /// 1. Load task (unknown id → InvalidOperationException).
     /// 2. Lock check per LockRetryPolicy; each locked check calls notifier.AskToCloseProgram. Still locked
@@ -65,7 +67,7 @@ public sealed class RunBackup(
                     archiveName = ArchiveNaming.FileName(baseName, 1);
 
                     foreach (var destination in task.Destinations)
-                        results.Add(await CopyToAsync(destination, task.Name, baseName, archive, ct));
+                        results.Add(await _copier.CopyAsync(destination, task.Name, baseName, archive, ct));
                 }
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -101,36 +103,6 @@ public sealed class RunBackup(
             }
 
             await delay.WaitAsync(lockPolicy.Interval, ct);
-        }
-    }
-
-    private async Task<DestinationResult> CopyToAsync(
-        string destination, string taskName, string baseName, ArchiveInfo archive, CancellationToken ct)
-    {
-        DestinationResult Fail(string error) => new(destination, false, null, null, error);
-
-        try
-        {
-            if (!fileSystem.IsAvailable(destination)) return Fail("no disponible");
-            if (fileSystem.FreeBytes(destination) is { } free && free < archive.SizeBytes) return Fail("sin espacio");
-
-            var folder = fileSystem.Combine(destination, ArchiveNaming.FolderName(taskName));
-            fileSystem.CreateDirectory(folder);
-
-            var sequence = 1;
-            string target;
-            do target = fileSystem.Combine(folder, ArchiveNaming.FileName(baseName, sequence++));
-            while (fileSystem.FileExists(target));
-
-            await fileSystem.CopyAsync(archive.Path, target, ct);
-            var copyHash = await checksum.Sha256Async(target, ct);
-            return string.Equals(copyHash, archive.Sha256, StringComparison.OrdinalIgnoreCase)
-                ? new(destination, true, target, copyHash, null)
-                : Fail("checksum no coincide");
-        }
-        catch (Exception ex) when (!ct.IsCancellationRequested)
-        {
-            return Fail(ex.Message);
         }
     }
 
@@ -224,4 +196,19 @@ public sealed class GetDashboard(ITaskRepository tasks, IExecutionRepository exe
 public sealed class MarkNoticeRead(INoticeRepository notices)
 {
     public Task ExecuteAsync(Guid noticeId, CancellationToken ct) => notices.MarkReadAsync(noticeId, ct);
+}
+
+public sealed class DeleteTask(ITaskRepository tasks)
+{
+    public Task ExecuteAsync(Guid taskId, CancellationToken ct) => tasks.DeleteAsync(taskId, ct);
+}
+
+public sealed class GetTask(ITaskRepository tasks)
+{
+    public Task<BackupTask?> ExecuteAsync(Guid taskId, CancellationToken ct) => tasks.GetAsync(taskId, ct);
+}
+
+public sealed class GetRecentExecutions(IExecutionRepository executions)
+{
+    public Task<IReadOnlyList<Execution>> ExecuteAsync(int count, CancellationToken ct) => executions.GetRecentAsync(count, ct);
 }
